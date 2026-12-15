@@ -1,0 +1,474 @@
+{
+ "name": "whatsapp-order-desk",
+ "nodes": [
+  {
+   "parameters": {
+    "path": "whatsapp-order-desk",
+    "httpMethod": "POST",
+    "responseMode": "onReceived",
+    "options": {
+     "rawBody": true
+    }
+   },
+   "id": "n001",
+   "name": "Shopify Order Event",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "workflowInputs": {
+     "values": [
+      {
+       "name": "payload"
+      }
+     ]
+    }
+   },
+   "id": "n002",
+   "name": "TEST start",
+   "type": "n8n-nodes-base.executeWorkflowTrigger",
+   "typeVersion": 1.1,
+   "position": [
+    -220,
+    200
+   ],
+   "disabled": true
+  },
+  {
+   "parameters": {
+    "jsCode": "\nreturn [\n  { json: { headers: {'x-shopify-topic': 'orders/create'}, body: {\n      id: 5123456789, name: '#1042', order_number: 1042, currency: 'EGP',\n      total_price: '1450.00',\n      customer: { first_name: 'Mona', phone: '+20 100 555 0199' },\n      shipping_address: { first_name: 'Mona', phone: '+201005550199' },\n      line_items: [{ quantity: 2 }, { quantity: 1 }] } } },\n  { json: { headers: {'x-shopify-topic': 'orders/fulfilled'}, body: {\n      id: 5123456790, name: '#1043', currency: 'EGP', total_price: '320.00',\n      customer: { first_name: 'Youssef', phone: '+201112223334' },\n      shipping_address: { first_name: 'Youssef', phone: '+201112223334' },\n      line_items: [{ quantity: 1 }],\n      fulfillments: [{ tracking_number: 'ARX-998812', tracking_url: 'https://track.example.com/ARX-998812' }] } } },\n  { json: { headers: {'x-shopify-topic': 'orders/create'}, body: {\n      id: 5123456791, name: '#1044', currency: 'EGP', total_price: '99.00',\n      customer: { first_name: 'Landline' },\n      shipping_address: { first_name: 'Landline', phone: '03-555-0100' },\n      line_items: [{ quantity: 1 }] } } }\n];\n"
+   },
+   "id": "n003",
+   "name": "TEST sample events",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    0,
+    200
+   ],
+   "disabled": true
+  },
+  {
+   "parameters": {
+    "jsCode": "\nconst out = [];\nfor (const item of items) {\n  const h = item.json.headers || {};\n  const topic = String(h['x-shopify-topic'] || h['X-Shopify-Topic'] || item.json.topic || '').toLowerCase();\n  const o = item.json.body || item.json.order || item.json;\n  const cust = o.customer || {};\n  const ship = o.shipping_address || {};\n  const ful = (o.fulfillments && o.fulfillments[0]) || {};\n  const raw = String(ship.phone || cust.phone || o.phone || '').replace(/[^0-9+]/g, '');\n  let phone = '';\n  if (raw.length >= 10) {\n    phone = raw.startsWith('+') ? raw : (raw.startsWith('00') ? '+' + raw.slice(2) : '+' + raw);\n  }\n  const first = String((ship.first_name || cust.first_name || (o.customer && o.customer.name) || 'there')).split(' ')[0];\n  const orderName = o.name || ('#' + (o.order_number || o.id || ''));\n  const total = Number(o.total_price || o.current_total_price || 0);\n  const currency = o.currency || 'USD';\n  const itemCount = (o.line_items || []).reduce((s, l) => s + Number(l.quantity || 1), 0) || (o.line_items || []).length;\n  const trackingUrl = ful.tracking_url || (ful.tracking_urls && ful.tracking_urls[0]) || '';\n  const trackingNo = ful.tracking_number || '';\n  const fmt = (n) => n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});\n  out.push({ json: {\n    topic: topic || 'orders/create',\n    order_id: String(o.id || ''),\n    order_name: orderName,\n    customer_name: first,\n    phone: phone,\n    total: total,\n    total_formatted: fmt(total),\n    currency: currency,\n    item_count: itemCount,\n    tracking_url: trackingUrl,\n    tracking_number: trackingNo,\n    skip_reason: phone ? '' : 'no usable phone number'\n  }});\n}\nreturn out;\n"
+   },
+   "id": "n004",
+   "name": "Read order fields",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    220,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "n005",
+       "leftValue": "={{ $json.phone }}",
+       "rightValue": "",
+       "operator": {
+        "type": "string",
+        "operation": "notEmpty",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "n006",
+   "name": "Phone usable?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    440,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "\nconst out = [];\nfor (const item of items) {\n  const j = item.json;\n  const T = {\n    'orders/create': { name: 'order_confirmation', kind: 'confirmation' },\n    'orders/paid': { name: 'order_confirmation', kind: 'confirmation' },\n    'orders/fulfilled': { name: 'order_shipped', kind: 'shipping' },\n    'orders/updated': { name: 'order_shipped', kind: 'shipping' }\n  };\n  const t = T[j.topic] || T['orders/create'];\n  const params = t.kind === 'shipping'\n    ? [j.customer_name, j.order_name, j.tracking_number || 'your courier', j.tracking_url || 'tracking link in your email']\n    : [j.customer_name, j.order_name, j.total_formatted + ' ' + j.currency, String(j.item_count)];\n  const body = {\n    messaging_product: 'whatsapp',\n    recipient_type: 'individual',\n    to: j.phone,\n    type: 'template',\n    template: {\n      name: t.name,\n      language: { code: 'en_US' },\n      components: [{ type: 'body', parameters: params.map(p => ({ type: 'text', text: String(p) })) }]\n    }\n  };\n  out.push({ json: Object.assign({}, j, {\n    template_name: t.name,\n    wa_body: JSON.stringify(body)\n  })});\n}\nreturn out;\n"
+   },
+   "id": "n007",
+   "name": "Build WhatsApp request",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    660,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://graph.facebook.com/v21.0/YOUR_PHONE_NUMBER_ID/messages",
+    "options": {
+     "response": {
+      "response": {
+       "neverError": true,
+       "fullResponse": true
+      }
+     }
+    },
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ $json.wa_body }}"
+   },
+   "id": "n008",
+   "name": "Send WhatsApp message",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    880,
+    0
+   ],
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "jsCode": "\nconst out = [];\nconst prev = $('Build WhatsApp request').all();\nfor (let i = 0; i < items.length; i++) {\n  const j = prev[i] ? prev[i].json : items[i].json;\n  const res = items[i].json.body || items[i].json.data || items[i].json;\n  const ok = !!(res && res.messages && res.messages[0] && res.messages[0].id);\n  const row = [new Date().toISOString(), j.order_name, j.customer_name, j.phone,\n               j.template_name, ok ? 'sent' : 'failed', j.total, j.currency,\n               ok ? res.messages[0].id : (JSON.stringify(res).slice(0, 300))];\n  out.push({ json: Object.assign({}, j, {\n    send_ok: ok,\n    wa_message_id: ok ? res.messages[0].id : '',\n    error_detail: ok ? '' : JSON.stringify(res).slice(0, 300),\n    sheet_body: JSON.stringify({ values: [row] })\n  })});\n}\nreturn out;\n"
+   },
+   "id": "n009",
+   "name": "Check send result",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1100,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "n010",
+       "leftValue": "={{ $json.send_ok }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "n011",
+   "name": "Sent?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1320,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://sheets.googleapis.com/v4/spreadsheets/YOUR_SHEET_ID/values/Orders!A1:append?valueInputOption=USER_ENTERED",
+    "options": {
+     "response": {
+      "response": {
+       "neverError": true,
+       "fullResponse": true
+      }
+     }
+    },
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "googleSheetsOAuth2Api",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ $json.sheet_body }}"
+   },
+   "id": "n012",
+   "name": "Log to bookkeeping sheet",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1540,
+    0
+   ],
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.telegram.org/botYOUR_BOT_TOKEN/sendMessage",
+    "options": {
+     "response": {
+      "response": {
+       "neverError": true,
+       "fullResponse": true
+      }
+     }
+    },
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "telegramApi",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ chat_id: 'YOUR_CHAT_ID', text: 'WhatsApp send FAILED for order ' + $json.order_name + ' (' + $json.phone + '): ' + $json.error_detail }) }}"
+   },
+   "id": "n013",
+   "name": "Alert on failure",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1540,
+    200
+   ],
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {},
+   "id": "n014",
+   "name": "Skipped, no phone",
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
+   "position": [
+    660,
+    200
+   ]
+  },
+  {
+   "parameters": {
+    "content": "**WhatsApp Order Desk (Shopify)**\n\nSends a WhatsApp order confirmation when a Shopify order lands, and a shipping update with the tracking link when it is fulfilled.\n\n**Connect these before the first run**\n- Shopify store with webhooks\n- Meta WhatsApp Business Cloud API: phone number id, permanent token, two approved templates\n- Google Sheets (tab: Orders)\n- Optional: Telegram bot for failure alerts\n\n**First run**\nEnable the TEST start node and its sample data, disable the production trigger, then press Execute workflow. The TEST nodes are labelled and can be deleted once you trust it.\n\nBuilt and run on n8n 2.50.11. The first run needs your own accounts connected.\nSingle user licence.",
+    "height": 430,
+    "width": 620,
+    "color": 4
+   },
+   "id": "n015",
+   "name": "Overview",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -220,
+    -700
+   ]
+  },
+  {
+   "parameters": {
+    "content": "**1 Receive the Shopify event**",
+    "height": 90,
+    "width": 410,
+    "color": 5
+   },
+   "id": "n016",
+   "name": "Section 1",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -220,
+    -230
+   ]
+  },
+  {
+   "parameters": {
+    "content": "**2 Build the message**",
+    "height": 90,
+    "width": 410,
+    "color": 5
+   },
+   "id": "n017",
+   "name": "Section 2",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    220,
+    -230
+   ]
+  },
+  {
+   "parameters": {
+    "content": "**3 Send and log**",
+    "height": 90,
+    "width": 410,
+    "color": 5
+   },
+   "id": "n018",
+   "name": "Section 3",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    660,
+    -230
+   ]
+  },
+  {
+   "parameters": {
+    "content": "**4 Alert on failure**",
+    "height": 90,
+    "width": 410,
+    "color": 5
+   },
+   "id": "n019",
+   "name": "Section 4",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    1100,
+    -230
+   ]
+  },
+  {
+   "parameters": {
+    "content": "TEST ONLY, disabled by default.\nEnable this and its sample data for the first run,\ndisable it again before you activate the workflow.\nIt is not part of the production path and you can delete both nodes.",
+    "height": 160,
+    "width": 430,
+    "color": 3
+   },
+   "id": "n020",
+   "name": "TEST note",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -690,
+    200
+   ]
+  }
+ ],
+ "connections": {
+  "Shopify Order Event": {
+   "main": [
+    [
+     {
+      "node": "Read order fields",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "TEST start": {
+   "main": [
+    [
+     {
+      "node": "TEST sample events",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "TEST sample events": {
+   "main": [
+    [
+     {
+      "node": "Read order fields",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read order fields": {
+   "main": [
+    [
+     {
+      "node": "Phone usable?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Phone usable?": {
+   "main": [
+    [
+     {
+      "node": "Build WhatsApp request",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Skipped, no phone",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Build WhatsApp request": {
+   "main": [
+    [
+     {
+      "node": "Send WhatsApp message",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Send WhatsApp message": {
+   "main": [
+    [
+     {
+      "node": "Check send result",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Check send result": {
+   "main": [
+    [
+     {
+      "node": "Sent?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Sent?": {
+   "main": [
+    [
+     {
+      "node": "Log to bookkeeping sheet",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Alert on failure",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "pinData": {}
+}

@@ -1,0 +1,11 @@
+{
+  "name": "n8n-whatsapp-order-desk",
+  "private": true,
+  "type": "module",
+  "description": "WhatsApp order desk - one n8n workflow, 18 nodes",
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "license": "MIT"
+}

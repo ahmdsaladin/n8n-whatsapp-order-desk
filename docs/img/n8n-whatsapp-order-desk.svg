@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2432 372" width="2432" height="372" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8a8270"/></marker></defs>
+<rect width="2432" height="372" fill="#f3eee4"/>
+<text x="40" y="44" font-size="21" font-weight="600" fill="#1b1a17">whatsapp-order-desk</text>
+<text x="40" y="68" font-size="12.5" fill="#4a463d">whatsapp-order-desk - 12 working nodes in real connection order; sticky notes left out</text>
+<path d="M250,138.0 C298.0,138.0 298.0,138.0 346,138.0" fill="none" stroke="#8a8270" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M250,256.0 C298.0,256.0 298.0,256.0 346,256.0" fill="none" stroke="#8a8270" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M451.0,298 C451.0,338 451.0,220 451.0,180" fill="none" stroke="#8a8270" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<path d="M556,138.0 C604.0,138.0 604.0,138.0 652,138.0" fill="none" stroke="#8a8270" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M862,138.0 C910.0,138.0 910.0,138.0 958,138.0" fill="none" stroke="#8a8270" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M862,138.0 C910.0,138.0 910.0,256.0 958,256.0" fill="none" stroke="#8a8270" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M1168,138.0 C1216.0,138.0 1216.0,138.0 1264,138.0" fill="none" stroke="#8a8270" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M1474,138.0 C1522.0,138.0 1522.0,138.0 1570,138.0" fill="none" stroke="#8a8270" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M1780,138.0 C1828.0,138.0 1828.0,138.0 1876,138.0" fill="none" stroke="#8a8270" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M2086,138.0 C2134.0,138.0 2134.0,138.0 2182,138.0" fill="none" stroke="#8a8270" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M2086,138.0 C2134.0,138.0 2134.0,256.0 2182,256.0" fill="none" stroke="#8a8270" stroke-width="1.4" marker-end="url(#a)"/>
+<rect x="40" y="96" width="210" height="84" rx="3" fill="#1b1a17" stroke="#1b1a17" stroke-width="1.5"/>
+<text x="54" y="124" font-size="13.5" font-weight="600" fill="#f3eee4">Shopify Order Event</text>
+<text x="54" y="144" font-size="11" fill="#cfc6b4">webhook</text>
+<rect x="40" y="214" width="210" height="84" rx="3" fill="#1b1a17" stroke="#1b1a17" stroke-width="1.5"/>
+<text x="54" y="242" font-size="13.5" font-weight="600" fill="#f3eee4">TEST start</text>
+<text x="54" y="262" font-size="11" fill="#cfc6b4">executeWorkflowTrigger</text>
+<rect x="346" y="214" width="210" height="84" rx="3" fill="#fffdf9" stroke="#cfc6b4" stroke-width="1.5"/>
+<text x="360" y="242" font-size="13.5" font-weight="600" fill="#1b1a17">TEST sample events</text>
+<text x="360" y="262" font-size="11" fill="#4a463d">code</text>
+<rect x="346" y="96" width="210" height="84" rx="3" fill="#fffdf9" stroke="#cfc6b4" stroke-width="1.5"/>
+<text x="360" y="124" font-size="13.5" font-weight="600" fill="#1b1a17">Read order fields</text>
+<text x="360" y="144" font-size="11" fill="#4a463d">code</text>
+<rect x="652" y="96" width="210" height="84" rx="3" fill="#fffdf9" stroke="#cfc6b4" stroke-width="1.5"/>
+<text x="666" y="124" font-size="13.5" font-weight="600" fill="#1b1a17">Phone usable?</text>
+<text x="666" y="144" font-size="11" fill="#4a463d">if</text>
+<rect x="958" y="96" width="210" height="84" rx="3" fill="#fffdf9" stroke="#cfc6b4" stroke-width="1.5"/>
+<text x="972" y="124" font-size="13.5" font-weight="600" fill="#1b1a17">Build WhatsApp request</text>
+<text x="972" y="144" font-size="11" fill="#4a463d">code</text>
+<rect x="1264" y="96" width="210" height="84" rx="3" fill="#fffdf9" stroke="#cfc6b4" stroke-width="1.5"/>
+<text x="1278" y="124" font-size="13.5" font-weight="600" fill="#1b1a17">Send WhatsApp message</text>
+<text x="1278" y="144" font-size="11" fill="#4a463d">httpRequest</text>
+<rect x="1570" y="96" width="210" height="84" rx="3" fill="#fffdf9" stroke="#cfc6b4" stroke-width="1.5"/>
+<text x="1584" y="124" font-size="13.5" font-weight="600" fill="#1b1a17">Check send result</text>
+<text x="1584" y="144" font-size="11" fill="#4a463d">code</text>
+<rect x="1876" y="96" width="210" height="84" rx="3" fill="#fffdf9" stroke="#cfc6b4" stroke-width="1.5"/>
+<text x="1890" y="124" font-size="13.5" font-weight="600" fill="#1b1a17">Sent?</text>
+<text x="1890" y="144" font-size="11" fill="#4a463d">if</text>
+<rect x="2182" y="96" width="210" height="84" rx="3" fill="#fffdf9" stroke="#cfc6b4" stroke-width="1.5"/>
+<text x="2196" y="124" font-size="13.5" font-weight="600" fill="#1b1a17">Log to bookkeeping sheet</text>
+<text x="2196" y="144" font-size="11" fill="#4a463d">httpRequest</text>
+<rect x="2182" y="214" width="210" height="84" rx="3" fill="#fffdf9" stroke="#cfc6b4" stroke-width="1.5"/>
+<text x="2196" y="242" font-size="13.5" font-weight="600" fill="#1b1a17">Alert on failure</text>
+<text x="2196" y="262" font-size="11" fill="#4a463d">httpRequest</text>
+<rect x="958" y="214" width="210" height="84" rx="3" fill="#fffdf9" stroke="#cfc6b4" stroke-width="1.5"/>
+<text x="972" y="242" font-size="13.5" font-weight="600" fill="#1b1a17">Skipped, no phone</text>
+<text x="972" y="262" font-size="11" fill="#4a463d">noOp</text>
+</svg>
